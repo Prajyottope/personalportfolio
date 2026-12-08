@@ -101,24 +101,6 @@ const PortfolioChatbot = () => {
     }
   }, [messages, isOpen]);
 
-  const scrollToSection = (label) => {
-    const sectionIds = {
-      "What is Civic Bloom Tracker?": "projects",
-      "How does Fake News Detector work?": "projects",
-      "How many LeetCode problems?": "achievements",
-      "Which CS subjects has he studied?": "achievements",
-      "What internship is he seeking?": "about",
-    };
-    const sectionId = sectionIds[label];
-
-    if (sectionId) {
-      document.getElementById(sectionId)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
-  };
-
   const sendMessage = async (text) => {
     const message = text.trim();
     if (!message || isSendingRef.current) return;
@@ -200,7 +182,6 @@ const PortfolioChatbot = () => {
 
   const handleQuickPrompt = (prompt) => {
     sendMessage(prompt);
-    scrollToSection(prompt);
   };
 
   const resetChat = () => {
@@ -350,22 +331,13 @@ const PortfolioChatbot = () => {
                       {message.sources?.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-2">
                           {message.sources.map((source) => (
-                            <button
+                            <span
                               key={source.id}
-                              type="button"
-                              onClick={() =>
-                                document
-                                  .getElementById(source.section)
-                                  ?.scrollIntoView({
-                                    behavior: "smooth",
-                                    block: "start",
-                                  })
-                              }
-                              className="rounded-full bg-sky-400/10 px-2 py-1 text-[10px] text-sky-200 transition hover:bg-sky-400/20"
-                              title={`View ${source.title} in the portfolio`}
+                              className="rounded-full bg-sky-400/10 px-2 py-1 text-[10px] text-sky-200"
+                              title={`Portfolio source: ${source.title}`}
                             >
                               {source.title}
-                            </button>
+                            </span>
                           ))}
                         </div>
                       )}
