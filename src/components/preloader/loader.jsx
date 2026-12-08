@@ -4,37 +4,13 @@ import { opacity, slideUp } from "./anim";
 import { usePreloader } from "./index";
 import styles from "./style.module.css";
 
-const steps = [
-  "10%",
-  "20%",
-  "30%",
-  "40%",
-  "50%",
-  "60%",
-  "70%",
-  "80%",
-  "90%",
-  "100%",
-];
-
 export default function Loader() {
-  const { isLoading, loadingPercent } = usePreloader();
-  const [index, setIndex] = useState(0);
+  const { bypassLoading } = usePreloader();
   const [dimension, setDimension] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     setDimension({ width: window.innerWidth, height: window.innerHeight });
   }, []);
-
-  useEffect(() => {
-    if (index == steps.length - 1) return;
-    setTimeout(
-      () => {
-        setIndex(index + 1);
-      },
-      index == 0 ? 200 : 70
-    );
-  }, [index]);
 
   const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${
     dimension.height
@@ -56,8 +32,6 @@ export default function Loader() {
     },
   };
 
-  const { bypassLoading } = usePreloader();
-
   return (
     <motion.div
       variants={slideUp}
@@ -66,12 +40,27 @@ export default function Loader() {
       className={styles.introduction}
       onClick={bypassLoading}
       style={{ cursor: "pointer" }}
+      role="status"
+      aria-label="Loading Prajyot portfolio"
     >
       {dimension.width > 0 && (
         <>
-          <motion.p variants={opacity} initial="initial" animate="enter">
-            {(loadingPercent - (loadingPercent % 5)).toFixed(0)} %
-          </motion.p>
+          <motion.div
+            className={styles.wordmark}
+            variants={opacity}
+            initial="initial"
+            animate="enter"
+          >
+            <span>prajyot</span>
+            <div className={styles.wordmarkTrack} aria-hidden="true">
+              <motion.span
+                className={styles.wordmarkProgress}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
+              />
+            </div>
+          </motion.div>
           <motion.div
             className={styles.skipHint}
             variants={opacity}
@@ -82,11 +71,7 @@ export default function Loader() {
             Tap anywhere or press any key to skip
           </motion.div>
           <svg>
-            <motion.path
-              variants={curve}
-              initial="initial"
-              exit="exit"
-            ></motion.path>
+            <motion.path variants={curve} initial="initial" exit="exit" />
           </svg>
         </>
       )}

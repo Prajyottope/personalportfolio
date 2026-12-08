@@ -1,0 +1,169 @@
+{
+  "name": "LeetCode Activity - 2 Hour Refresh",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "833bb4a8-e15b-4ce0-946e-c3d039ce260d",
+      "name": "Every 2 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://leetcode.com/graphql",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: 'query userProfileCalendar($username: String!) { matchedUser(username: $username) { username userCalendar { streak totalActiveDays submissionCalendar } } }', variables: { username: '22Bit' } }) }}",
+        "options": {}
+      },
+      "id": "efae366a-a30b-4de6-870d-42b009e7e979",
+      "name": "Fetch LeetCode Calendar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\nif (response.errors?.length) {\n  throw new Error(`LeetCode GraphQL error: ${response.errors.map((error) => error.message).join('; ')}`);\n}\n\nconst user = response.data?.matchedUser;\nconst calendar = user?.userCalendar;\nif (!user || !calendar) {\n  throw new Error('LeetCode did not return a public calendar for username 22Bit.');\n}\n\nlet submissionCalendar = calendar.submissionCalendar;\nif (typeof submissionCalendar === 'string') {\n  try {\n    submissionCalendar = JSON.parse(submissionCalendar);\n  } catch (error) {\n    throw new Error(`Could not parse LeetCode submission calendar: ${error.message}`);\n  }\n}\nif (!submissionCalendar || typeof submissionCalendar !== 'object' || Array.isArray(submissionCalendar)) {\n  throw new Error('LeetCode returned an invalid submission calendar.');\n}\n\nconst now = new Date();\nconst dayMs = 24 * 60 * 60 * 1000;\nconst today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());\nconst firstDay = new Date(today - 364 * dayMs);\nconst firstDate = firstDay.toISOString().slice(0, 10);\nconst todayDate = new Date(today).toISOString().slice(0, 10);\nconst countsByDate = new Map();\nconst allActiveDates = new Set();\nfor (const [timestamp, value] of Object.entries(submissionCalendar)) {\n  const count = Number(value);\n  if (!Number.isFinite(count) || count < 0) {\n    throw new Error(`LeetCode returned an invalid submission count for ${timestamp}.`);\n  }\n  const date = new Date(Number(timestamp) * 1000).toISOString().slice(0, 10);\n  if (count > 0) allActiveDates.add(date);\n  if (date >= firstDate && date <= todayDate) {\n    countsByDate.set(date, (countsByDate.get(date) || 0) + count);\n  }\n}\n\nconst days = [];\nfor (let timestamp = firstDay.getTime(); timestamp <= today; timestamp += dayMs) {\n  const date = new Date(timestamp).toISOString().slice(0, 10);\n  days.push({ date, count: countsByDate.get(date) || 0 });\n}\nlet maxStreak = 0;\nlet currentStreak = 0;\nlet previousTimestamp = null;\nfor (const date of [...allActiveDates].sort()) {\n  const timestamp = Date.parse(`${date}T00:00:00.000Z`);\n  currentStreak =\n    previousTimestamp !== null && timestamp - previousTimestamp === dayMs\n      ? currentStreak + 1\n      : 1;\n  maxStreak = Math.max(maxStreak, currentStreak);\n  previousTimestamp = timestamp;\n}\nconst activity = {\n  username: user.username,\n  updatedAt: now.toISOString(),\n  totalSubmissions: days.reduce((total, day) => total + day.count, 0),\n  activeDays: days.filter((day) => day.count > 0).length,\n  maxStreak,\n  days,\n};\n\n$getWorkflowStaticData('global').leetcodeActivity = activity;\nreturn [{ json: activity }];"
+      },
+      "id": "87ec17c0-a621-4c33-961c-a552f318e48a",
+      "name": "Normalize and Cache Activity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "leetcode-activity",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "387742bc-a539-4619-b884-87f189764e73",
+      "name": "Read Activity Feed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        460
+      ],
+      "webhookId": "c1867eb9-2ba4-46ce-a5a2-f3dce82a4163"
+    },
+    {
+      "parameters": {
+        "jsCode": "const activity = $getWorkflowStaticData('global').leetcodeActivity;\nif (!activity) {\n  return [{ json: { error: 'The activity cache is empty. Wait for the first scheduled refresh, then try again.' } }];\n}\nreturn [{ json: activity }];"
+      },
+      "id": "d98e6084-c888-470d-886c-7c4c58eb8558",
+      "name": "Load Cached Activity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "7ebd7196-7e7e-45c1-8c55-3a929efcc2d3",
+      "name": "Return Activity JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        460
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 2 Hours": {
+      "main": [
+        [
+          {
+            "node": "Fetch LeetCode Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch LeetCode Calendar": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Cache Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Activity Feed": {
+      "main": [
+        [
+          {
+            "node": "Load Cached Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Cached Activity": {
+      "main": [
+        [
+          {
+            "node": "Return Activity JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "versionId": "de36803e-202d-4c27-8607-93122943eaa9",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}

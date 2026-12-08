@@ -151,7 +151,9 @@ const Navbar = () => {
             GitHub
           </a>
           <a
-            href="#leetcode"
+            href="https://leetcode.com/u/22Bit/"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-base sm:text-lg font-medium text-neutral-950 transition-colors hover:text-[#5850ec]"
           >
             LeetCode

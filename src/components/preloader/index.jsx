@@ -1,17 +1,16 @@
 import { AnimatePresence } from "framer-motion";
-import gsap from "gsap";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 import usePreloaderBypass from "../../reactbits/hooks/usePreloaderBypass";
 import Loader from "./loader";
 
 const PreloaderContext = createContext();
-
-const INITIAL = {
-  isLoading: true,
-  loadingPercent: 0,
-  bypassLoading: () => {},
-};
 
 export const usePreloader = () => {
   const context = useContext(PreloaderContext);
@@ -21,20 +20,11 @@ export const usePreloader = () => {
   return context;
 };
 
-const LOADING_TIME = 1.0;
+const LOADING_TIME_MS = 1000;
 
 function Preloader({ children, disabled = false }) {
   const [isLoading, setIsLoading] = useState(true);
-  const [loadingPercent, setLoadingPercent] = useState(0);
-  const loadingTween = useRef();
-
-  const bypassLoading = () => {
-    loadingTween.current?.progress(0.99).kill();
-    setLoadingPercent(100);
-    setIsLoading(false);
-  };
-
-  const loadingPercentRef = useRef({ value: 0 });
+  const bypassLoading = useCallback(() => setIsLoading(false), []);
 
   usePreloaderBypass({
     onBypass: bypassLoading,
@@ -47,25 +37,20 @@ function Preloader({ children, disabled = false }) {
   useEffect(() => {
     if (disabled) {
       setIsLoading(false);
-      return;
+      return undefined;
     }
 
-    loadingTween.current = gsap.to(loadingPercentRef.current, {
-      value: 100,
-      duration: LOADING_TIME,
-      ease: "slow(0.7,0.7,false)",
-      onUpdate: () => {
-        setLoadingPercent(loadingPercentRef.current.value);
-      },
-      onComplete: () => {
-        setIsLoading(false);
-      },
-    });
+    const timeoutId = window.setTimeout(
+      () => setIsLoading(false),
+      LOADING_TIME_MS,
+    );
+
+    return () => window.clearTimeout(timeoutId);
   }, [disabled]);
 
   return (
     <PreloaderContext.Provider
-      value={{ isLoading, bypassLoading, loadingPercent }}
+      value={{ isLoading, bypassLoading }}
     >
       <AnimatePresence mode="wait">{isLoading && <Loader />}</AnimatePresence>
       {children}

@@ -27,7 +27,7 @@ const Hero = () => {
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
     >
-      <div className="pointer-events-none absolute left-1/2 top-0 z-0 h-[82%] -translate-x-1/2 overflow-hidden">
+      <div className="pointer-events-none absolute left-[78%] top-[12%] z-0 h-[48%] w-[46vw] -translate-x-1/2 overflow-hidden lg:left-[52%] lg:top-[2%] lg:h-[82%] lg:w-auto">
         <motion.img
           src="/assets/prajyot-hero-original.png"
           alt="Prajyot"
@@ -35,7 +35,7 @@ const Hero = () => {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8 }}
           style={{ x: photoX, y: photoY }}
-          className="h-[116.666%] w-auto max-w-none object-contain object-top"
+          className="h-full w-full object-contain object-top lg:h-[116.666%] lg:w-auto lg:max-w-none"
         />
       </div>
 
@@ -44,7 +44,7 @@ const Hero = () => {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="absolute left-5 top-[38%] w-[min(220px,calc(100%-2.5rem))] rounded-2xl border border-neutral-200 bg-white/95 p-3 shadow-lg shadow-neutral-900/10 sm:left-10 sm:p-4 lg:left-16"
+          className="absolute left-5 top-[54%] w-[min(220px,calc(100%-2.5rem))] rounded-2xl border border-neutral-200 bg-white/95 p-3 shadow-lg shadow-neutral-900/10 sm:left-10 sm:p-4 lg:left-16 lg:top-[38%]"
           aria-label="LeetCode highlights"
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
@@ -62,7 +62,7 @@ const Hero = () => {
           initial={{ opacity: 0, x: 12 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.25 }}
-          className="absolute right-5 top-[38%] text-right sm:right-10 lg:right-16"
+          className="absolute left-5 top-[20%] w-[min(165px,45%)] text-left sm:left-10 lg:left-auto lg:right-16 lg:top-[38%] lg:w-auto lg:text-right"
         >
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500 sm:text-base">
             Computer Science
@@ -77,7 +77,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="whitespace-nowrap text-[clamp(3rem,13.8vw,13rem)] font-medium leading-[0.82] tracking-[-0.075em] text-neutral-950 [@media(max-height:500px)]:text-[clamp(3rem,9vw,8rem)]"
+            className="whitespace-nowrap text-[clamp(2.2rem,8vw,10rem)] font-medium leading-[0.82] tracking-[-0.075em] text-neutral-950 lg:text-[clamp(3rem,8vw,8rem)] [@media(max-height:500px)]:text-[clamp(2.5rem,9vw,8rem)]"
           >
             Prajyot
           </motion.h1>
