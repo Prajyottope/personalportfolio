@@ -8,7 +8,6 @@ import {
   skills,
   testimonials,
   contact,
-  pLogo,
 } from "../assets";
 import useNavPeek from "../reactbits/hooks/useNavPeek";
 
@@ -130,7 +129,7 @@ const Navbar = () => {
         scrolled ? "backdrop-blur-xl" : ""
       } `}
       style={{
-        background: scrolled ? "rgba(10,10,20,0.8)" : "transparent",
+        background: scrolled ? "rgba(255,255,255,0.92)" : "transparent",
       }}
       initial={{ y: -80 }}
       animate={{ y: 0 }}
@@ -138,87 +137,100 @@ const Navbar = () => {
     >
       <div className="flex items-center justify-between max-w-8xl my-2 mx-4 relative">
         <a href="#hero" className="flex mx-2 sm:mx-6 items-center justify-center">
-          <img
-            src={pLogo}
-            alt="Prajyot Logo"
-            className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-full shadow-md hover:scale-105 transition-transform duration-300"
-          />
+          <span className="text-lg font-semibold tracking-tight text-neutral-950 transition-transform duration-300 hover:scale-105 sm:text-xl">
+            — Prajyot
+          </span>
         </a>
-        <button
-          onClick={() => setIsActive((v) => !v)}
-          className="flex items-center justify-center gap-3 my-2 sm:my-4 p-2 bg-transparent text-base font-normal cursor-pointer"
-          aria-label={isActive ? "Close menu" : "Open menu"}
-        >
-          <div
-            className="relative flex items-center text-[18px] sm:text-[22px]"
-            style={{ minWidth: 50 }}
+        <div className="flex items-center gap-4 sm:gap-8">
+          <a
+            href="https://github.com/Prajyottope"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-base sm:text-lg font-medium text-neutral-950 transition-colors hover:text-[#5850ec]"
           >
-            <motion.p
-              variants={opacity}
-              animate={!isActive ? "open" : "closed"}
-              className="transition-opacity"
-              style={{
-                margin: 0,
-                position: !isActive ? "static" : "absolute",
-                left: 0,
-              }}
+            GitHub
+          </a>
+          <a
+            href="#leetcode"
+            className="text-base sm:text-lg font-medium text-neutral-950 transition-colors hover:text-[#5850ec]"
+          >
+            LeetCode
+          </a>
+          <button
+            onClick={() => setIsActive((v) => !v)}
+            className="flex items-center justify-center gap-3 my-2 sm:my-4 p-2 bg-transparent text-base font-normal text-neutral-950 cursor-pointer"
+            aria-label={isActive ? "Close menu" : "Open menu"}
+          >
+            <div
+              className="relative flex items-center text-[18px] sm:text-[22px]"
+              style={{ minWidth: 50 }}
             >
-              Menu
-            </motion.p>
-            <motion.p
-              variants={opacity}
-              animate={isActive ? "open" : "closed"}
-              className="transition-opacity"
-              style={{
-                margin: 0,
-                position: isActive ? "static" : "absolute",
-                left: 0,
-              }}
-            >
-              Close
-            </motion.p>
-          </div>
-          <div className="relative w-[22.5px] h-[16px] flex flex-col justify-center items-center mx-1 sm:mx-2">
-            {/* Top line */}
-            <motion.span
-              className="absolute left-0 w-full h-[1px] bg-white block"
-              style={{ top: 0 }}
-              animate={
-                isActive ? { rotate: 45, top: "7.5px" } : { rotate: 0, top: 0 }
-              }
-              transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-            />
-            {/* Middle line */}
-            <motion.span
-              className="absolute left-0 w-full h-[1px] bg-white block"
-              style={{ top: "7.5px" }}
-              animate={
-                isActive
-                  ? { opacity: 0 }
-                  : { opacity: 1, rotate: 0, top: "7.5px" }
-              }
-              transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-            />
-            {/* Bottom line */}
-            <motion.span
-              className="absolute left-0 w-full h-[1px] bg-white block"
-              style={{ top: "15px" }}
-              animate={
-                isActive
-                  ? { rotate: -45, top: "7.5px" }
-                  : { rotate: 0, top: "15px" }
-              }
-              transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-            />
-          </div>
-        </button>
+              <motion.p
+                variants={opacity}
+                animate={!isActive ? "open" : "closed"}
+                className="transition-opacity"
+                style={{
+                  margin: 0,
+                  position: !isActive ? "static" : "absolute",
+                  left: 0,
+                }}
+              >
+                Menu
+              </motion.p>
+              <motion.p
+                variants={opacity}
+                animate={isActive ? "open" : "closed"}
+                className="transition-opacity"
+                style={{
+                  margin: 0,
+                  position: isActive ? "static" : "absolute",
+                  left: 0,
+                }}
+              >
+                Close
+              </motion.p>
+            </div>
+            <div className="relative w-[22.5px] h-[16px] flex flex-col justify-center items-center mx-1 sm:mx-2">
+              <motion.span
+                className="absolute left-0 w-full h-[1px] bg-neutral-900 block"
+                style={{ top: 0 }}
+                animate={
+                  isActive
+                    ? { rotate: 45, top: "7.5px" }
+                    : { rotate: 0, top: 0 }
+                }
+                transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+              />
+              <motion.span
+                className="absolute left-0 w-full h-[1px] bg-neutral-900 block"
+                style={{ top: "7.5px" }}
+                animate={
+                  isActive
+                    ? { opacity: 0 }
+                    : { opacity: 1, rotate: 0, top: "7.5px" }
+                }
+                transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+              />
+              <motion.span
+                className="absolute left-0 w-full h-[1px] bg-neutral-900 block"
+                style={{ top: "15px" }}
+                animate={
+                  isActive
+                    ? { rotate: -45, top: "7.5px" }
+                    : { rotate: 0, top: "15px" }
+                }
+                transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+              />
+            </div>
+          </button>
+        </div>
       </div>
       <motion.div
         variants={height}
         initial="initial"
         animate={isActive ? "enter" : "exit"}
         className="w-full left-0 absolute shadow-2xl backdrop-blur-2xl"
-        style={{ zIndex: 20, background: "rgba(7,8,13,0.96)" }}
+        style={{ zIndex: 20, background: "rgba(255,255,255,0.97)" }}
       >
         <AnimatePresence>
           {isActive && (
@@ -251,12 +263,12 @@ const Navbar = () => {
                           margin: 0,
                           color:
                             focusedIndex === idx && isHovering
-                              ? "#fff"
-                              : "#8eadff",
+                              ? "#111827"
+                              : "#5850ec",
                           transition: "color 0.3s, text-shadow 0.3s",
                           textShadow:
                             focusedIndex === idx && isHovering
-                              ? "0 0 10px #fff, 0 0 100px #121212"
+                              ? "0 0 10px rgba(17,24,39,0.18)"
                               : "none",
                         }}
                       >
@@ -265,7 +277,7 @@ const Navbar = () => {
                     </span>
 
                     {/* Mobile optimized simple clean text */}
-                    <span className="md:hidden tracking-wider text-white/90 group-hover:text-[#8ec5ff] group-active:text-[#8ec5ff] transition-colors">
+                    <span className="md:hidden tracking-wider text-neutral-900 group-hover:text-[#5850ec] group-active:text-[#5850ec] transition-colors">
                       {link.title.toUpperCase()}
                     </span>
 
@@ -275,8 +287,8 @@ const Navbar = () => {
                       style={{
                         background:
                           focusedIndex === idx && isHovering
-                            ? "#fff"
-                            : "#8eadff",
+                            ? "#111827"
+                            : "#5850ec",
                       }}
                       initial={{ width: 0, opacity: 0 }}
                       animate={
@@ -303,7 +315,7 @@ const Navbar = () => {
                       NAV_LINKS[focusedIndex]?.title ||
                       NAV_LINKS[activeIndex].title
                     }
-                    className="object-cover rounded-lg shadow-lg border border-white/20"
+                    className="object-cover rounded-lg shadow-lg border border-neutral-200"
                     style={{
                       width: "480px",
                       height: "270px",

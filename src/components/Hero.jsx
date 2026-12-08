@@ -1,76 +1,88 @@
-import { useEffect, useState } from "react";
-
-import useParallax from "../reactbits/hooks/useParallax";
-import { styles } from "../styles";
-import useMediaQuery from "../utils/useMediaQuery";
-import { ComputersCanvas } from "./canvas";
-import { TextEffect } from "@/components/ui/text-effect";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 const Hero = () => {
-  const typedItems = [
-    "CS Undergraduate",
-    "Full-Stack Developer",
-    "Problem Solver",
-    "Java Programmer",
-  ];
-  const [itemIndex, setItemIndex] = useState(0);
-  const [textTrigger, setTextTrigger] = useState(true);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const photoX = useSpring(pointerX, { stiffness: 90, damping: 22 });
+  const photoY = useSpring(pointerY, { stiffness: 90, damping: 22 });
+  const reduceMotion = useReducedMotion();
 
-  const isMobile = useMediaQuery("(max-width: 768px)");
-  const { style: parallaxStyle } = useParallax({
-    strength: 0.03,
-    maxOffset: 15,
-    enabled: !isMobile,
-  });
+  const handlePointerMove = (event) => {
+    if (reduceMotion || event.pointerType !== "mouse") return;
 
-  useEffect(() => {
-    let transitionTimeout;
-    const interval = setInterval(() => {
-      setTextTrigger(false);
-      transitionTimeout = window.setTimeout(() => {
-        setItemIndex((currentIndex) => (currentIndex + 1) % typedItems.length);
-        setTextTrigger(true);
-      }, 180);
-    }, 2600);
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 30);
+    pointerY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 20);
+  };
 
-    return () => {
-      clearInterval(interval);
-      window.clearTimeout(transitionTimeout);
-    };
-  }, []);
+  const resetPointer = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
   return (
-    <section className={`relative w-full h-[75vh] sm:h-screen mx-auto`} id="hero">
-      <div
-        className={`absolute inset-0 top-[90px] sm:top-[120px] max-w-7xl mx-auto ${styles.paddingX} flex flex-row items-start gap-3 sm:gap-5 pointer-events-none`}
-      >
-        <div className="flex flex-col justify-center items-center mt-3 sm:mt-5">
-          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#5850EC]" />
-          <div className="w-1 sm:h-80 h-32 violet-gradient" />
-        </div>
-
-        <div style={parallaxStyle} className="pointer-events-auto">
-          <h1 className={`${styles.heroHeadText} text-white`}>
-            Hi, I'm <span className="text-[#5850EC]">Prajyot Tope</span>
-          </h1>
-          <p className={`${styles.heroSubText} mt-1.5 sm:mt-2 text-white-100`}>
-            I'm{" "}
-            <TextEffect
-              per="word"
-              preset="slide"
-              trigger={textTrigger}
-              className="inline-block font-bold text-[#5850EC]"
-            >
-              {typedItems[itemIndex]}
-            </TextEffect>
-            <br />
-            <span className="text-xs sm:text-base font-medium opacity-90 inline-block mt-1">
-              Computer Science undergraduate seeking an SDE internship to build scalable software solutions.
-            </span>
-          </p>
-        </div>
+    <section
+      className="relative isolate min-h-[560px] h-[100svh] overflow-hidden bg-white text-neutral-950"
+      id="hero"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+    >
+      <div className="pointer-events-none absolute left-1/2 top-0 z-0 h-[82%] -translate-x-1/2 overflow-hidden">
+        <motion.img
+          src="/assets/prajyot-hero-original.png"
+          alt="Prajyot"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8 }}
+          style={{ x: photoX, y: photoY }}
+          className="h-[116.666%] w-auto max-w-none object-contain object-top"
+        />
       </div>
 
-      <ComputersCanvas />
+      <div className="relative z-10 mx-auto h-full max-w-[1600px] px-5 sm:px-10 lg:px-16">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="absolute left-5 top-[38%] w-[min(220px,calc(100%-2.5rem))] rounded-2xl border border-neutral-200 bg-white/95 p-3 shadow-lg shadow-neutral-900/10 sm:left-10 sm:p-4 lg:left-16"
+          aria-label="LeetCode highlights"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
+            LeetCode
+          </p>
+          <div className="mt-1 flex items-baseline gap-2">
+            <p className="text-3xl font-semibold tracking-tight text-neutral-950">
+              700+
+            </p>
+            <p className="text-xs text-neutral-600">problems solved</p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, delay: 0.25 }}
+          className="absolute right-5 top-[38%] text-right sm:right-10 lg:right-16"
+        >
+          <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500 sm:text-base">
+            Computer Science
+          </p>
+          <p className="mt-2 text-sm font-medium text-neutral-900 sm:text-base">
+            Problem Solving · Java
+          </p>
+        </motion.div>
+
+        <div className="absolute bottom-[12%] left-5 right-5 sm:left-10 sm:right-10 lg:left-16 lg:right-16 [@media(max-height:500px)]:bottom-[26%]">
+          <motion.h1
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="whitespace-nowrap text-[clamp(3rem,13.8vw,13rem)] font-medium leading-[0.82] tracking-[-0.075em] text-neutral-950 [@media(max-height:500px)]:text-[clamp(3rem,9vw,8rem)]"
+          >
+            Prajyot
+          </motion.h1>
+        </div>
+      </div>
     </section>
   );
 };

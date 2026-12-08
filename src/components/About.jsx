@@ -19,7 +19,7 @@ const ServiceCard = ({ index, title, icon }) => (
           scale: 1,
           speed: 450,
         }}
-        className="bg-[#111522] rounded-[20px] py-5 px-12 min-h-[280px] flex justify-evenly items-center flex-col"
+        className="bg-white rounded-[20px] py-5 px-12 min-h-[280px] flex justify-evenly items-center flex-col shadow-lg shadow-neutral-900/10"
       >
         <img
           src={icon}
@@ -27,7 +27,7 @@ const ServiceCard = ({ index, title, icon }) => (
           className="w-16 h-16 object-contain"
         />
 
-        <h3 className="text-white text-[20px] font-bold text-center">
+        <h3 className="text-neutral-950 text-[20px] font-bold text-center">
           {title}
         </h3>
       </div>
@@ -57,7 +57,7 @@ const About = () => {
         Data Structures &amp; Algorithms, Object-Oriented Programming, DBMS,
         Operating Systems, and Computer Networks. Proficient in Java with
         hands-on experience building full-stack applications using React.js,
-        TypeScript, Node.js, and REST APIs, I have solved 600+ LeetCode
+        TypeScript, Node.js, and REST APIs, I have solved 700+ LeetCode
         problems and achieved a 1650+ contest rating. I am seeking an SDE
         internship to contribute to building scalable and reliable software
         solutions.
@@ -68,7 +68,7 @@ const About = () => {
         className="mt-8 sm:mt-10 px-6 py-3.5 text-white bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 rounded-xl shadow-lg shadow-cyan-500/20 active:scale-95 transition-all duration-200 cursor-pointer"
         onClick={() => {
           window.location.href =
-            "mailto:prajyottope@gmail.com?subject=Resume%20Request";
+            "mailto:prajyottope37@gmail.com?subject=Resume%20Request";
         }}
       >
         <span className="font-semibold flex gap-2 items-center text-sm sm:text-base">

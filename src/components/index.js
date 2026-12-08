@@ -1,6 +1,6 @@
 import About from "./About";
 import Achievement from "./Achievement";
-import { ComputersCanvas, EarthCanvas, StarsCanvas } from "./canvas";
+import { EarthCanvas, StarsCanvas } from "./canvas";
 import Contact from "./Contact";
 import Feedbacks from "./Feedbacks";
 import Hero from "./Hero";
@@ -13,7 +13,6 @@ export {
   About,
   Achievement,
   CanvasLoader,
-  ComputersCanvas,
   Contact,
   EarthCanvas,
   Feedbacks,

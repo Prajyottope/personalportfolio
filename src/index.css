@@ -23,20 +23,32 @@
   box-sizing: border-box;
   font-family: "Poppins", sans-serif;
   scroll-behavior: smooth;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
 body,
 #root {
-  background-color: #050816 !important;
-  color: #ffffff;
+  background-color: #ffffff !important;
+  color: #111827;
   min-height: 100%;
 }
 
 .bg-hero-pattern {
-  background-image: url("./assets/herobg.png");
-  background-color: #050816;
+  background-image: none;
+  background-color: #ffffff;
+}
+
+.text-secondary {
+  color: #4b5563;
+}
+
+.vertical-timeline::before {
+  background: #d1d5db;
+}
+
+.vertical-timeline-element-date {
+  color: #4b5563;
 }
 
 .hash-span {

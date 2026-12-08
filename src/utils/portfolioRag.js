@@ -67,14 +67,14 @@ const documents = [
     title: "About Prajyot",
     section: "about",
     content:
-      "Tope Prajyot Bhausaheb is a Computer Science undergraduate at VIT-AP University. He is pursuing a B.Tech in Computer Science and Engineering from January 2024 to June 2028. He has strong problem-solving skills, a foundation in data structures and algorithms, object-oriented programming, DBMS, operating systems, and computer networks. He is proficient in Java, has solved 600+ LeetCode problems with a 1650+ contest rating, and is seeking an SDE internship to build scalable and reliable software.",
+      "Tope Prajyot Bhausaheb is a Computer Science undergraduate at VIT-AP University. He is pursuing a B.Tech in Computer Science and Engineering from January 2024 to June 2028. He has strong problem-solving skills, a foundation in data structures and algorithms, object-oriented programming, DBMS, operating systems, and computer networks. He is proficient in Java, has solved 700+ LeetCode problems with a 1650+ contest rating, and is seeking an SDE internship to build scalable and reliable software.",
   },
   {
     id: "contact",
     title: "Contact Prajyot",
     section: "contact",
     content:
-      "Prajyot is open to SDE internship opportunities. Contact him using the portfolio Contact section or email prajyottope@gmail.com. A resume can be requested from the About section.",
+      "Prajyot is open to SDE internship opportunities. Contact him using the portfolio Contact section or email prajyottope37@gmail.com. A resume can be requested from the About section.",
   },
   ...projects.map((project) => ({
     id: `project-${project.name}`,

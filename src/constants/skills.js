@@ -34,7 +34,7 @@ export const SKILLS = {
     name: "java",
     label: "Java",
     shortDescription:
-      "Primary language for Data Structures & Algorithms, OOP, and 600+ LeetCode problem-solving solutions.",
+      "Primary language for Data Structures & Algorithms, OOP, and 700+ LeetCode problem-solving solutions.",
     color: "#ea2d2e",
     icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg",
   },

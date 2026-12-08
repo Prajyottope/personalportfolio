@@ -130,7 +130,6 @@ src/
 ├── components/          # React components
 │   ├── canvas/         # 3D canvas components
 │   │   ├── Ball.jsx
-│   │   ├── Computers.jsx
 │   │   ├── Earth.jsx
 │   │   └── Stars.jsx
 │   ├── preloader/      # Loading screen

@@ -201,10 +201,10 @@ const Works = () => {
                         className="w-6 h-6 sm:w-9 sm:h-9 p-1 rounded-full bg-[#8ec5ff] shrink-0"
                       />
                       <span
-                        className="font-extrabold text-white whitespace-nowrap"
+                        className="font-extrabold text-neutral-950 whitespace-nowrap"
                         style={{
                           fontFamily: word.font,
-                          textShadow: "0 0 4px #8ec5ff, 0 0 6px white",
+                          textShadow: "0 1px 5px rgba(88,80,236,0.12)",
                         }}
                       >
                         {word.text}

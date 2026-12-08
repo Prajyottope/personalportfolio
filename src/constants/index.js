@@ -32,7 +32,7 @@ const achievements = [
     iconBg: "#E6DEDD",
     date: "LeetCode (1650+ Rating)",
     points: [
-      "Solved 600+ problems on LeetCode using Java, covering Arrays, Strings, Trees, Graphs, Dynamic Programming, and other algorithmic patterns.",
+      "Solved 700+ problems on LeetCode using Java, covering Arrays, Strings, Trees, Graphs, Dynamic Programming, and other algorithmic patterns.",
       "Achieved a 1650+ LeetCode contest rating through consistent participation in competitive programming contests.",
     ],
   },
@@ -68,9 +68,9 @@ const testimonials = [
   },
   {
     testimonial:
-      "Solved 600+ problems on LeetCode using Java across Arrays, Strings, Trees, Graphs, and Dynamic Programming, achieving a 1650+ contest rating.",
+      "Solved 700+ problems on LeetCode using Java across Arrays, Strings, Trees, Graphs, and Dynamic Programming, achieving a 1650+ contest rating.",
     name: "Competitive Programming",
-    designation: "600+ Problems & 1650+ Rating",
+    designation: "700+ Problems & 1650+ Rating",
     company: "LeetCode",
     image: code,
   },

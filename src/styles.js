@@ -9,9 +9,9 @@ const styles = {
     "text-[#dfd9ff] font-medium lg:text-[26px] sm:text-[22px] xs:text-[18px] text-[15px] leading-normal lg:leading-[38px]",
 
   sectionHeadText:
-    "text-white font-black md:text-[56px] sm:text-[46px] xs:text-[36px] text-[28px] tracking-tight",
+    "text-neutral-950 font-black md:text-[56px] sm:text-[46px] xs:text-[36px] text-[28px] tracking-tight",
   sectionSubText:
-    "sm:text-[17px] text-[13px] text-secondary uppercase tracking-wider",
+    "sm:text-[17px] text-[13px] text-neutral-600 uppercase tracking-wider",
 };
 
 export { styles };

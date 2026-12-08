@@ -296,7 +296,7 @@ const SkillKeyboard = () => {
           <p className="text-secondary text-sm uppercase tracking-wider text-center">
             My Capabilities
           </p>
-          <h2 className="text-white font-black text-3xl sm:text-4xl text-center mt-1 tracking-tight">
+          <h2 className="text-neutral-950 font-black text-3xl sm:text-4xl text-center mt-1 tracking-tight">
             Skills.
           </h2>
           <p className="text-xs text-secondary mt-1 text-center">
@@ -315,7 +315,7 @@ const SkillKeyboard = () => {
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
                   activeCategory === cat
                     ? "bg-[#8ec5ff] text-[#07080d] shadow-lg shadow-blue-500/20"
-                    : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/10"
+                    : "bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-950 border border-neutral-200"
                 }`}
               >
                 {cat}
@@ -325,11 +325,11 @@ const SkillKeyboard = () => {
 
           {/* Active Skill Preview Card */}
           {selectedSkill && (
-            <div className="w-full bg-[#111522]/95 border border-[#8ec5ff]/40 rounded-2xl p-4 sm:p-5 mb-6 shadow-2xl backdrop-blur-md animate-fade-in transition-all">
+            <div className="w-full bg-white border border-neutral-200 rounded-2xl p-4 sm:p-5 mb-6 shadow-lg shadow-neutral-900/10 animate-fade-in transition-all">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center p-2 bg-white/10 border border-white/15"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center p-2 bg-neutral-50 border border-neutral-200"
                     style={{ borderColor: selectedSkill.color }}
                   >
                     <img
@@ -339,7 +339,7 @@ const SkillKeyboard = () => {
                     />
                   </div>
                   <div>
-                    <h3 className="text-white font-bold text-base sm:text-lg">
+                    <h3 className="text-neutral-950 font-bold text-base sm:text-lg">
                       {selectedSkill.label}
                     </h3>
                     <span
@@ -352,7 +352,7 @@ const SkillKeyboard = () => {
                 </div>
                 <button
                   onClick={() => setSelectedSkill(null)}
-                  className="text-white/60 hover:text-white p-1 text-sm rounded-lg"
+                  className="text-neutral-500 hover:text-neutral-950 p-1 text-sm rounded-lg"
                   aria-label="Close skill details"
                 >
                   ✕
@@ -377,8 +377,8 @@ const SkillKeyboard = () => {
                   onClick={() => handleMobileSkillSelect(skillKey)}
                   className={`group relative flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-200 active:scale-95 border ${
                     isSelected
-                      ? "bg-gradient-to-b from-[#1a233a] to-[#111522] border-[#8ec5ff] shadow-[0_0_15px_rgba(142,197,255,0.3)] -translate-y-1"
-                      : "bg-[#0c101a]/90 hover:bg-[#131929] border-white/10 hover:border-white/20"
+                      ? "bg-neutral-50 border-[#5850ec] shadow-[0_0_15px_rgba(88,80,236,0.16)] -translate-y-1"
+                      : "bg-white hover:bg-neutral-50 border-neutral-200 hover:border-neutral-300"
                   }`}
                   style={{ minHeight: "84px" }}
                 >
@@ -390,11 +390,11 @@ const SkillKeyboard = () => {
                       loading="lazy"
                     />
                   </div>
-                  <span className="text-[11px] font-semibold text-white/90 text-center line-clamp-1">
+                  <span className="text-[11px] font-semibold text-neutral-800 text-center line-clamp-1">
                     {skill.label}
                   </span>
                   {/* Subtle keycap 3D bevel bottom */}
-                  <div className="absolute bottom-0 left-2 right-2 h-[2px] bg-white/10 rounded-full" />
+                  <div className="absolute bottom-0 left-2 right-2 h-[2px] bg-neutral-200 rounded-full" />
                 </button>
               );
             })}
@@ -437,16 +437,16 @@ const SkillKeyboard = () => {
             marginTop: 34,
             textAlign: "center",
             letterSpacing: 2,
-            color: "#fff",
-            textShadow: "0 2px 16px rgba(0,0,0,0.2)",
+            color: "#111827",
+            textShadow: "0 2px 16px rgba(0,0,0,0.08)",
           }}
         >
           Skills
         </h2>
-        <p style={{ textAlign: "center", color: "#aaa" }}>
+        <p style={{ textAlign: "center", color: "#6b7280" }}>
           (hint: press a key)
         </p>
-        <Suspense fallback={<div className="text-white">Loading 3D Keyboard...</div>}>
+        <Suspense fallback={<div className="text-neutral-700">Loading 3D Keyboard...</div>}>
           <Spline
             ref={splineContainer}
             onLoad={(app) => setSplineApp(app)}

@@ -1,7 +1,11 @@
-import emailjs from "@emailjs/browser";
 import { motion } from "framer-motion";
 import React, { useRef, useState } from "react";
-import { FaMapMarkerAlt, FaEnvelope, FaPhone } from "react-icons/fa";
+import {
+  FaMapMarkerAlt,
+  FaEnvelope,
+  FaPhone,
+  FaGithub,
+} from "react-icons/fa";
 
 import { SectionWrapper } from "../hoc";
 import useMagnetic from "../reactbits/hooks/useMagnetic";
@@ -10,6 +14,7 @@ import { styles } from "../styles";
 import { slideIn, textVariant } from "../utils/motion";
 import { EarthCanvas } from "./canvas";
 import Toast from "./ui/toast";
+import { FEEDBACK_EMAIL, sendFeedbackEmail } from "../utils/feedbackEmail";
 
 const Contact = () => {
   const formRef = useRef();
@@ -42,7 +47,7 @@ const Contact = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
@@ -57,71 +62,35 @@ const Contact = () => {
 
     setLoading(true);
 
-    const serviceId = import.meta.env.VITE_APP_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY;
-
-    if (!serviceId || !templateId || !publicKey) {
-      // Graceful fallback to mailto draft if EmailJS env is not supplied
+    try {
+      await sendFeedbackEmail(form);
       setLoading(false);
-      window.location.href = `mailto:prajyottope@gmail.com?subject=Contact%20from%20${encodeURIComponent(
+      play("success");
+      setToast({
+        open: true,
+        message: "Thank you! I will get back to you as soon as possible.",
+        type: "success",
+      });
+      setForm({
+        name: "",
+        email: "",
+        message: "",
+      });
+    } catch (error) {
+      setLoading(false);
+      console.error("Feedback delivery error:", error);
+      play("error");
+      window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=Contact%20from%20${encodeURIComponent(
         form.name
       )}&body=${encodeURIComponent(
         `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
       )}`;
       setToast({
         open: true,
-        message: "Email client opened with your prepared message.",
+        message: "Direct message window opened via your email client.",
         type: "success",
       });
-      return;
     }
-
-    emailjs
-      .send(
-        serviceId,
-        templateId,
-        {
-          user_name: form.name,
-          my_name: "Tope Prajyot Bhausaheb",
-          user_email: form.email,
-          my_email: "prajyottope@gmail.com",
-          user_message: form.message,
-        },
-        publicKey
-      )
-      .then(
-        () => {
-          setLoading(false);
-          play("success");
-          setToast({
-            open: true,
-            message: "Thank you! I will get back to you as soon as possible.",
-            type: "success",
-          });
-          setForm({
-            name: "",
-            email: "",
-            message: "",
-          });
-        },
-        (error) => {
-          setLoading(false);
-          console.error("EmailJS Error:", error);
-          play("error");
-          // Fallback to mailto so the message is never lost
-          window.location.href = `mailto:prajyottope@gmail.com?subject=Contact%20from%20${encodeURIComponent(
-            form.name
-          )}&body=${encodeURIComponent(
-            `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
-          )}`;
-          setToast({
-            open: true,
-            message: "Direct message window opened via your email client.",
-            type: "success",
-          });
-        }
-      );
   };
 
   return (
@@ -140,16 +109,16 @@ const Contact = () => {
           <h2 className={styles.sectionHeadText}>Let's Work Together.</h2>
         </motion.div>
 
-        <div className="mt-8 xl:mt-12 flex xl:flex-row flex-col-reverse gap-8 lg:gap-12 overflow-hidden text-white items-center">
+        <div className="mt-8 xl:mt-12 flex xl:flex-row flex-col-reverse gap-8 lg:gap-12 overflow-hidden text-neutral-900 items-center">
           {/* Contact Form Card */}
           <motion.div
             variants={slideIn("left", "tween", 0.2, 1)}
-            className="flex-1 w-full xl:max-w-[42rem] bg-[#111522]/95 border border-white/10 p-6 sm:p-8 lg:p-10 rounded-2xl shadow-2xl backdrop-blur-md"
+            className="flex-1 w-full xl:max-w-[42rem] bg-white border border-neutral-200 p-6 sm:p-8 lg:p-10 rounded-2xl shadow-lg shadow-neutral-900/10"
           >
-            <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-bold text-neutral-950 tracking-tight">
               Contact Me
             </h3>
-            <p className="mt-2 text-sm sm:text-base text-[#8ec5ff]/90 leading-relaxed">
+            <p className="mt-2 text-sm sm:text-base text-neutral-600 leading-relaxed">
               Have a project in mind, an internship opportunity, or a technical inquiry? Send a note below or reach out directly.
             </p>
 
@@ -160,7 +129,7 @@ const Contact = () => {
               id="contact-form"
             >
               <label className="flex flex-col">
-                <span className="font-semibold text-sm text-[#8ec5ff] mb-2">
+                <span className="font-semibold text-sm text-[#5850ec] mb-2">
                   Full Name
                 </span>
                 <input
@@ -170,12 +139,12 @@ const Contact = () => {
                   onChange={handleChange}
                   placeholder="Your Name"
                   required
-                  className="bg-[#07080d] py-3.5 px-4 sm:px-5 placeholder:text-[#fafafa60] rounded-xl outline-none border border-white/10 font-medium text-sm sm:text-base w-full focus:border-[#8ec5ff] focus:ring-1 focus:ring-[#8ec5ff] transition-all"
+                  className="bg-white py-3.5 px-4 sm:px-5 placeholder:text-neutral-400 text-neutral-900 rounded-xl outline-none border border-neutral-300 font-medium text-sm sm:text-base w-full focus:border-[#5850ec] focus:ring-1 focus:ring-[#5850ec] transition-all"
                 />
               </label>
 
               <label className="flex flex-col">
-                <span className="font-semibold text-sm text-[#8ec5ff] mb-2">
+                <span className="font-semibold text-sm text-[#5850ec] mb-2">
                   Email Address
                 </span>
                 <input
@@ -185,12 +154,12 @@ const Contact = () => {
                   onChange={handleChange}
                   placeholder="you@example.com"
                   required
-                  className="bg-[#07080d] py-3.5 px-4 sm:px-5 placeholder:text-[#fafafa60] rounded-xl outline-none border border-white/10 font-medium text-sm sm:text-base w-full focus:border-[#8ec5ff] focus:ring-1 focus:ring-[#8ec5ff] transition-all"
+                  className="bg-white py-3.5 px-4 sm:px-5 placeholder:text-neutral-400 text-neutral-900 rounded-xl outline-none border border-neutral-300 font-medium text-sm sm:text-base w-full focus:border-[#5850ec] focus:ring-1 focus:ring-[#5850ec] transition-all"
                 />
               </label>
 
               <label className="flex flex-col">
-                <span className="font-semibold text-sm text-[#8ec5ff] mb-2">
+                <span className="font-semibold text-sm text-[#5850ec] mb-2">
                   Your Message
                 </span>
                 <textarea
@@ -200,7 +169,7 @@ const Contact = () => {
                   onChange={handleChange}
                   placeholder="Tell me about your project or opportunity..."
                   required
-                  className="bg-[#07080d] py-3.5 px-4 sm:px-5 placeholder:text-[#fafafa60] rounded-xl outline-none border border-white/10 font-medium text-sm sm:text-base w-full resize-none focus:border-[#8ec5ff] focus:ring-1 focus:ring-[#8ec5ff] transition-all"
+                  className="bg-white py-3.5 px-4 sm:px-5 placeholder:text-neutral-400 text-neutral-900 rounded-xl outline-none border border-neutral-300 font-medium text-sm sm:text-base w-full resize-none focus:border-[#5850ec] focus:ring-1 focus:ring-[#5850ec] transition-all"
                 />
               </label>
 
@@ -222,30 +191,39 @@ const Contact = () => {
             </form>
 
             {/* Direct Contact Details Divider */}
-            <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-secondary">
+            <div className="mt-8 pt-6 border-t border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm text-neutral-600">
               <div className="flex flex-col gap-1.5">
                 <a
-                  href="mailto:prajyottope@gmail.com"
-                  className="flex items-center gap-2 hover:text-[#8ec5ff] transition-colors"
+                  href={`mailto:${FEEDBACK_EMAIL}`}
+                  className="flex items-center gap-2 hover:text-[#5850ec] transition-colors"
                 >
-                  <FaEnvelope className="text-[#8ec5ff]" />
-                  <span>prajyottope@gmail.com</span>
+                  <FaEnvelope className="text-[#5850ec]" />
+                  <span>{FEEDBACK_EMAIL}</span>
                 </a>
                 <a
                   href="tel:+919028696866"
-                  className="flex items-center gap-2 hover:text-[#8ec5ff] transition-colors"
+                  className="flex items-center gap-2 hover:text-[#5850ec] transition-colors"
                 >
-                  <FaPhone className="text-[#8ec5ff]" />
+                  <FaPhone className="text-[#5850ec]" />
                   <span>+91 90286-96866</span>
                 </a>
                 <div className="flex items-center gap-2">
-                  <FaMapMarkerAlt className="text-[#8ec5ff]" />
+                  <FaMapMarkerAlt className="text-[#5850ec]" />
                   <span>Nashik, Maharashtra, India</span>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
-                {/* Social links omitted until exact profile URLs are provided */}
+                <a
+                  href="https://github.com/Prajyottope"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Visit Prajyot's GitHub profile"
+                  className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2 text-neutral-800 transition-colors hover:border-[#5850ec]/50 hover:text-[#5850ec]"
+                >
+                  <FaGithub size={18} />
+                  <span>GitHub</span>
+                </a>
               </div>
             </div>
           </motion.div>

@@ -16,10 +16,10 @@ const AchievementCard = ({ Achievement }) => {
   return (
     <VerticalTimelineElement
       contentStyle={{
-        background: "#111522",
-        color: "#fff",
+        background: "#ffffff",
+        color: "#1f2937",
       }}
-      contentArrowStyle={{ borderRight: "7px solid  #232631" }}
+      contentArrowStyle={{ borderRight: "7px solid #ffffff" }}
       date={Achievement.date}
       iconStyle={{ background: Achievement.iconBg }}
       icon={
@@ -33,7 +33,7 @@ const AchievementCard = ({ Achievement }) => {
       }
     >
       <div>
-        <h3 className="text-[#8eadff] text-[24px] font-bold">
+        <h3 className="text-[#5850ec] text-[24px] font-bold">
           {Array.isArray(Achievement.title)
             ? Achievement.title.map((t, i) => <div key={i}>{t}</div>)
             : Achievement.title}
@@ -50,7 +50,7 @@ const AchievementCard = ({ Achievement }) => {
         {Achievement.points.map((point, index) => (
           <li
             key={`Achievement-point-${index}`}
-            className="text-white-100 text-[14px] pl-1 tracking-wider"
+            className="text-neutral-700 text-[14px] pl-1 tracking-wider"
           >
             {point}
             {Achievement.credential && Achievement.credential[index] && (
