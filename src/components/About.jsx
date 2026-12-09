@@ -62,20 +62,27 @@ const About = () => {
         internship to contribute to building scalable and reliable software
         solutions.
       </motion.p>
-      <button
-        ref={resumeButtonRef}
-        style={magneticStyle}
-        className="mt-8 sm:mt-10 px-6 py-3.5 text-white bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 rounded-xl shadow-lg shadow-cyan-500/20 active:scale-95 transition-all duration-200 cursor-pointer"
-        onClick={() => {
-          window.location.href =
-            "mailto:prajyottope37@gmail.com?subject=Resume%20Request";
-        }}
-      >
-        <span className="font-semibold flex gap-2 items-center text-sm sm:text-base">
+      <div className="mt-8 flex flex-wrap gap-3 sm:mt-10">
+        <a
+          href="/prajyot_resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="cursor-can-hover inline-flex min-h-12 items-center gap-2 rounded-xl bg-slate-950 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 transition-all duration-200 hover:-translate-y-1 hover:bg-blue-700 sm:text-base"
+        >
           <RiBriefcase4Fill size={18} />
-          Download Resume
-        </span>
-      </button>
+          View Resume
+        </a>
+        <a
+          ref={resumeButtonRef}
+          style={magneticStyle}
+          href="/prajyot_resume.pdf"
+          download="Prajyot_Tope_Resume.pdf"
+          className="cursor-can-hover inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-900/20 px-6 py-3.5 text-sm font-semibold text-slate-950 transition-all duration-200 hover:-translate-y-1 hover:border-blue-700 hover:bg-blue-700 hover:text-white sm:text-base"
+        >
+          <RiBriefcase4Fill size={18} />
+          Download PDF
+        </a>
+      </div>
     </>
   );
 };

@@ -37,16 +37,8 @@ function getAngle(diffX, diffY) {
   return (Math.atan2(diffY, diffX) * 180) / Math.PI;
 }
 
-function getRekt(el) {
-  if (el?.classList && el.classList.contains("cursor-can-hover"))
-    return el.getBoundingClientRect();
-  else if (el?.parentElement?.classList.contains("cursor-can-hover"))
-    return el.parentElement.getBoundingClientRect();
-  else if (
-    el?.parentElement?.parentElement?.classList.contains("cursor-can-hover")
-  )
-    return el.parentElement.parentElement.getBoundingClientRect();
-  return null;
+function getHoverTarget(el) {
+  return el?.closest?.(".cursor-can-hover, a, button, [role='button']") || null;
 }
 
 const CURSOR_DIAMETER = 44;
@@ -149,10 +141,9 @@ function ElasticCursor() {
         setDot.y(clientY);
       }
 
-      const el = e.target;
-      const hoverElemRect = getRekt(el);
+      const el = getHoverTarget(e.target);
 
-      if (hoverElemRect) {
+      if (el) {
         const rect = el.getBoundingClientRect();
         setIsHovering(true);
         setTargetBounds(rect);
@@ -166,8 +157,8 @@ function ElasticCursor() {
         });
 
         gsap.to(jellyRef.current, {
-          width: el.offsetWidth + 12,
-          height: el.offsetHeight + 12,
+          width: rect.width + 12,
+          height: rect.height + 12,
           x: rect.left + rect.width / 2,
           y: rect.top + rect.height / 2,
           borderRadius: 12,
@@ -243,19 +234,20 @@ function ElasticCursor() {
         style={{
           width: CURSOR_DIAMETER,
           height: CURSOR_DIAMETER,
-          border: "1.5px solid rgba(142, 197, 255, 0.4)",
-          background: "rgba(142, 197, 255, 0.08)",
-          backdropFilter: "blur(2px)",
+          border: "1.5px solid rgba(37, 99, 235, 0.6)",
+          background: "rgba(96, 165, 250, 0.16)",
+          backdropFilter: "blur(5px)",
+          boxShadow: "0 0 24px rgba(59, 130, 246, 0.18)",
           pointerEvents: "none",
         }}
       />
       {/* Small subtle center dot */}
       <div
         ref={dotRef}
-        className="w-2 h-2 rounded-full fixed left-0 top-0 pointer-events-none opacity-0 bg-[#8ec5ff]"
+        className="w-2 h-2 rounded-full fixed left-0 top-0 pointer-events-none opacity-0 bg-blue-600"
         style={{
           zIndex: 1000,
-          boxShadow: "0 0 8px #8ec5ff",
+          boxShadow: "0 0 10px #2563eb",
           pointerEvents: "none",
         }}
       />

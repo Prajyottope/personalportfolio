@@ -8,6 +8,7 @@ import {
   Preloader,
   Works,
 } from "./components";
+import ElasticCursor from "./components/ElasticCursor";
 import EasterEggs from "./components/EasterEggs";
 import PortfolioChatbot from "./components/PortfolioChatbot";
 import LeetCodePage from "./components/LeetCodePage";
@@ -18,6 +19,7 @@ const App = () => (
   <ReactBitsAudioProvider>
     <Preloader>
       <div className="relative z-0 min-h-screen bg-white text-neutral-900">
+        <ElasticCursor />
         <EasterEggs />
         <Navbar />
         <Hero />
