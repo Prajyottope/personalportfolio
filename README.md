@@ -12,7 +12,7 @@ Welcome to my immersive 3D portfolio website! This project showcases my skills, 
 - **Custom 3D Keyboard**: Interactive Spline-powered keyboard with skills as keycaps that reveal titles and descriptions on hover
 - **3D Models**: Desktop PC, Earth, and other 3D assets using Three.js and React Three Fiber
 - **Particle Systems**: Dynamic star field background creating an immersive space environment
-- **Elastic Cursor**: Custom cursor with physics-based animations for enhanced interactivity
+- **Smooth interaction**: Native cursor and lightweight interactions
 
 ### 🎨 Visual & Animation
 
@@ -129,12 +129,13 @@ The workflow in `n8n/leetcode-activity-workflow.json` refreshes LeetCode data
 every 4 hours. Import it into n8n and activate it; inactive workflows do not run
 their schedule or maintain the cached activity response. Copy the workflow's
 production `Read Activity Feed` webhook URL into `VITE_LEETCODE_ACTIVITY_URL`
-in the deployment environment, then redeploy the portfolio. **Fetch latest**
-uses the corresponding `Refresh LeetCode Now` webhook automatically; set
+in the deployment environment, then redeploy the portfolio. Clicking the
+**Snapshot** status uses the corresponding `Refresh LeetCode Now` webhook; set
 `VITE_LEETCODE_REFRESH_URL` only if that webhook has a different URL. The page
-reads the cached feed every 4 hours; **Fetch latest** triggers an immediate
-LeetCode refresh and waits for updated totals. The page displays yearly and
-all-time submissions, solved counts by difficulty, active days, and the
+reads the cached feed every 4 hours; clicking the **Snapshot** status triggers
+an immediate LeetCode refresh and waits for updated totals. Once current, the
+status changes to **Live · refresh** so it can be fetched again. The page
+displays yearly and all-time submissions, solved counts by difficulty, active days, and the
 submission calendar. Until n8n and the activity URL are configured, it displays
 the saved snapshot.
 

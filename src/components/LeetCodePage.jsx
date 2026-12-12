@@ -200,7 +200,10 @@ const LeetCodePage = () => {
   const activityRef = useRef(SNAPSHOT_ACTIVITY);
 
   const refreshActivity = useCallback(async (forceRefresh = false) => {
-    if (!ACTIVITY_FEED_URL) return;
+    if (!ACTIVITY_FEED_URL) {
+      setFeedError("Live LeetCode data is not configured.");
+      return;
+    }
 
     activeRequest.current?.abort();
     const request = new AbortController();
@@ -284,7 +287,7 @@ const LeetCodePage = () => {
   const stats = activity;
   const lastUpdated = new Date(activity.updatedAt).toLocaleString();
   const statusText = feedError
-    ? `Activity refresh failed; showing saved data from ${lastUpdated}.`
+    ? `${feedError} Showing saved data from ${lastUpdated}.`
     : isLive
       ? `Live activity last updated ${lastUpdated}.`
       : ACTIVITY_FEED_URL
@@ -373,15 +376,32 @@ const LeetCodePage = () => {
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-medium ${
+              <button
+                type="button"
+                onClick={() => void refreshActivity(true)}
+                disabled={isRefreshing}
+                title={
+                  ACTIVITY_FEED_URL
+                    ? "Fetch the latest LeetCode activity"
+                    : "Live data is unavailable until the activity feed is configured"
+                }
+                aria-label={
+                  isRefreshing
+                    ? "Fetching latest LeetCode activity"
+                    : "Fetch latest LeetCode activity"
+                }
+                className={`rounded-full px-3 py-1 text-xs font-medium transition disabled:cursor-wait disabled:opacity-60 ${
                   isLive
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-neutral-100 text-neutral-600"
+                    ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                 }`}
               >
-                {isLive ? "Live" : "Snapshot"}
-              </span>
+                {isRefreshing
+                  ? "Fetching…"
+                  : isLive
+                    ? "Live · refresh"
+                    : "Snapshot"}
+              </button>
               <a
                 href={PROFILE_URL}
                 target="_blank"
@@ -390,16 +410,6 @@ const LeetCodePage = () => {
               >
                 Open LeetCode profile ↗
               </a>
-              {ACTIVITY_FEED_URL && ACTIVITY_REFRESH_URL && (
-                <button
-                  type="button"
-                  onClick={() => void refreshActivity(true)}
-                  disabled={isRefreshing}
-                  className="rounded-full border border-neutral-200 px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:border-neutral-400 disabled:cursor-wait disabled:opacity-60"
-                >
-                  {isRefreshing ? "Fetching…" : "Fetch latest"}
-                </button>
-              )}
             </div>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
