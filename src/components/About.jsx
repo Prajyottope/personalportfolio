@@ -57,8 +57,8 @@ const About = () => {
         Data Structures &amp; Algorithms, Object-Oriented Programming, DBMS,
         Operating Systems, and Computer Networks. Proficient in Java with
         hands-on experience building full-stack applications using React.js,
-        TypeScript, Node.js, and REST APIs, I have solved 700+ LeetCode
-        problems and achieved a 1650+ contest rating. I am seeking an SDE
+        TypeScript, Node.js, and REST APIs, I have solved 600+ LeetCode
+        problems and achieved a highest contest rating of 1675. I am seeking an SDE
         internship to contribute to building scalable and reliable software
         solutions.
       </motion.p>

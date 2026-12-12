@@ -10,7 +10,7 @@ const focusAreas = [
 ];
 
 const PROFILE_URL = "https://leetcode.com/u/22Bit/";
-const ACTIVITY_REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+const ACTIVITY_REFRESH_INTERVAL_MS = 4 * 60 * 60 * 1000;
 const ACTIVITY_FEED_URL = import.meta.env.VITE_LEETCODE_ACTIVITY_URL?.trim();
 const SNAPSHOT_ACTIVITY = activitySnapshot;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -51,6 +51,11 @@ const validateActivity = (payload) => {
     !isNonNegativeInteger(payload.totalSubmissions) ||
     !isNonNegativeInteger(payload.activeDays) ||
     !isNonNegativeInteger(payload.maxStreak) ||
+    !isNonNegativeInteger(payload.totalSolved) ||
+    !isNonNegativeInteger(payload.easySolved) ||
+    !isNonNegativeInteger(payload.mediumSolved) ||
+    !isNonNegativeInteger(payload.hardSolved) ||
+    !isNonNegativeInteger(payload.allTimeSubmissions) ||
     !validDays ||
     typeof payload.updatedAt !== "string" ||
     Number.isNaN(Date.parse(payload.updatedAt))
@@ -248,7 +253,9 @@ const LeetCodePage = () => {
     ? `Activity refresh failed; showing saved data from ${lastUpdated}.`
     : isLive
       ? `Live activity last updated ${lastUpdated}.`
-      : `Profile snapshot last updated ${lastUpdated}.`;
+      : ACTIVITY_FEED_URL
+        ? `Profile snapshot last updated ${lastUpdated}.`
+        : `n8n feed URL is not configured; showing the saved profile snapshot from ${lastUpdated}.`;
 
   return (
     <section
@@ -298,7 +305,7 @@ const LeetCodePage = () => {
                   Problems solved
                 </p>
                 <p className="mt-2 text-4xl font-semibold tracking-tight text-neutral-950">
-                  700+
+                  {activity.totalSolved?.toLocaleString() ?? "600+"}
                 </p>
               </div>
               <span className="text-3xl font-light text-amber-500" aria-hidden="true">
@@ -308,10 +315,10 @@ const LeetCodePage = () => {
             <article className="flex min-h-[122px] items-center justify-between rounded-3xl border border-neutral-200 bg-neutral-50 p-6 sm:p-7">
               <div>
                 <p className="text-sm font-medium text-neutral-500">
-                  Contest rating
+                  Highest contest rating
                 </p>
                 <p className="mt-2 text-4xl font-semibold tracking-tight text-neutral-950">
-                  1650+
+                  1675
                 </p>
               </div>
               <span className="text-3xl font-light text-amber-500" aria-hidden="true">
@@ -361,9 +368,10 @@ const LeetCodePage = () => {
               )}
             </div>
           </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Submissions", stats.totalSubmissions],
+              ["Submissions · past year", stats.totalSubmissions],
+              ["Submissions · all time", stats.allTimeSubmissions ?? "—"],
               ["Active days", stats.activeDays],
               ["Max streak", `${stats.maxStreak} days`],
             ].map(([label, value]) => (
@@ -374,6 +382,23 @@ const LeetCodePage = () => {
                 <p className="text-sm text-neutral-500">{label}</p>
                 <p className="mt-2 text-3xl font-semibold tracking-tight text-neutral-950">
                   {typeof value === "number" ? value.toLocaleString() : value}
+                </p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {[
+              ["Easy solved", activity.easySolved],
+              ["Medium solved", activity.mediumSolved],
+              ["Hard solved", activity.hardSolved],
+            ].map(([label, value]) => (
+              <article
+                key={label}
+                className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5"
+              >
+                <p className="text-sm text-neutral-500">{label}</p>
+                <p className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950">
+                  {typeof value === "number" ? value.toLocaleString() : "—"}
                 </p>
               </article>
             ))}

@@ -123,6 +123,17 @@ npm run preview
 yarn preview
 ```
 
+### LeetCode activity feed
+
+The workflow in `n8n/leetcode-activity-workflow.json` refreshes LeetCode data
+every 4 hours. Import it into n8n and activate it; inactive workflows do not run
+their schedule or maintain the cached activity response. Copy the workflow's
+production `Read Activity Feed` webhook URL into `VITE_LEETCODE_ACTIVITY_URL`
+in the deployment environment, then redeploy the portfolio. The page reads the
+cached feed every 4 hours and displays yearly and all-time submissions, solved
+counts by difficulty, active days, and the submission calendar. Until both n8n
+and the deployment variable are configured, it displays the saved snapshot.
+
 ## 📁 Project Structure
 
 ```

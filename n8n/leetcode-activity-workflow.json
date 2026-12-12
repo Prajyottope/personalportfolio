@@ -1,5 +1,5 @@
 {
-  "name": "LeetCode Activity - 2 Hour Refresh",
+  "name": "LeetCode Activity - 4 Hour Refresh",
   "nodes": [
     {
       "parameters": {
@@ -7,13 +7,13 @@
           "interval": [
             {
               "field": "hours",
-              "hoursInterval": 2
+              "hoursInterval": 4
             }
           ]
         }
       },
       "id": "833bb4a8-e15b-4ce0-946e-c3d039ce260d",
-      "name": "Every 2 Hours",
+      "name": "Every 4 Hours",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -37,7 +37,7 @@
         "sendBody": true,
         "contentType": "json",
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ query: 'query userProfileCalendar($username: String!) { matchedUser(username: $username) { username userCalendar { streak totalActiveDays submissionCalendar } } }', variables: { username: '22Bit' } }) }}",
+        "jsonBody": "={{ JSON.stringify({ query: 'query userProfileCalendar($username: String!) { matchedUser(username: $username) { username userCalendar { streak totalActiveDays submissionCalendar } submitStats { acSubmissionNum { difficulty count } totalSubmissionNum { difficulty count } } } }', variables: { username: '22Bit' } }) }}",
         "options": {}
       },
       "id": "efae366a-a30b-4de6-870d-42b009e7e979",
@@ -51,7 +51,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const response = $input.first().json;\nif (response.errors?.length) {\n  throw new Error(`LeetCode GraphQL error: ${response.errors.map((error) => error.message).join('; ')}`);\n}\n\nconst user = response.data?.matchedUser;\nconst calendar = user?.userCalendar;\nif (!user || !calendar) {\n  throw new Error('LeetCode did not return a public calendar for username 22Bit.');\n}\n\nlet submissionCalendar = calendar.submissionCalendar;\nif (typeof submissionCalendar === 'string') {\n  try {\n    submissionCalendar = JSON.parse(submissionCalendar);\n  } catch (error) {\n    throw new Error(`Could not parse LeetCode submission calendar: ${error.message}`);\n  }\n}\nif (!submissionCalendar || typeof submissionCalendar !== 'object' || Array.isArray(submissionCalendar)) {\n  throw new Error('LeetCode returned an invalid submission calendar.');\n}\n\nconst now = new Date();\nconst dayMs = 24 * 60 * 60 * 1000;\nconst today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());\nconst firstDay = new Date(today - 364 * dayMs);\nconst firstDate = firstDay.toISOString().slice(0, 10);\nconst todayDate = new Date(today).toISOString().slice(0, 10);\nconst countsByDate = new Map();\nconst allActiveDates = new Set();\nfor (const [timestamp, value] of Object.entries(submissionCalendar)) {\n  const count = Number(value);\n  if (!Number.isFinite(count) || count < 0) {\n    throw new Error(`LeetCode returned an invalid submission count for ${timestamp}.`);\n  }\n  const date = new Date(Number(timestamp) * 1000).toISOString().slice(0, 10);\n  if (count > 0) allActiveDates.add(date);\n  if (date >= firstDate && date <= todayDate) {\n    countsByDate.set(date, (countsByDate.get(date) || 0) + count);\n  }\n}\n\nconst days = [];\nfor (let timestamp = firstDay.getTime(); timestamp <= today; timestamp += dayMs) {\n  const date = new Date(timestamp).toISOString().slice(0, 10);\n  days.push({ date, count: countsByDate.get(date) || 0 });\n}\nlet maxStreak = 0;\nlet currentStreak = 0;\nlet previousTimestamp = null;\nfor (const date of [...allActiveDates].sort()) {\n  const timestamp = Date.parse(`${date}T00:00:00.000Z`);\n  currentStreak =\n    previousTimestamp !== null && timestamp - previousTimestamp === dayMs\n      ? currentStreak + 1\n      : 1;\n  maxStreak = Math.max(maxStreak, currentStreak);\n  previousTimestamp = timestamp;\n}\nconst activity = {\n  username: user.username,\n  updatedAt: now.toISOString(),\n  totalSubmissions: days.reduce((total, day) => total + day.count, 0),\n  activeDays: days.filter((day) => day.count > 0).length,\n  maxStreak,\n  days,\n};\n\n$getWorkflowStaticData('global').leetcodeActivity = activity;\nreturn [{ json: activity }];"
+        "jsCode": "const response = $input.first().json;\nif (response.errors && response.errors.length) {\n  throw new Error('LeetCode GraphQL error: ' + response.errors.map((error) => error.message).join('; '));\n}\n\nconst user = response.data && response.data.matchedUser;\nconst calendar = user && user.userCalendar;\nconst profileStats = user && user.submitStats;\nif (!user || !calendar || !profileStats) {\n  throw new Error('LeetCode did not return public profile and calendar data for username 22Bit.');\n}\n\nlet submissionCalendar = calendar.submissionCalendar;\nif (typeof submissionCalendar === 'string') {\n  try {\n    submissionCalendar = JSON.parse(submissionCalendar);\n  } catch (error) {\n    throw new Error('Could not parse LeetCode submission calendar: ' + error.message);\n  }\n}\nif (!submissionCalendar || typeof submissionCalendar !== 'object' || Array.isArray(submissionCalendar)) {\n  throw new Error('LeetCode returned an invalid submission calendar.');\n}\n\nconst getCount = (rows, difficulty, label) => {\n  const row = rows.find((item) => item.difficulty === difficulty);\n  const count = Number(row && row.count);\n  if (!Number.isInteger(count) || count < 0) {\n    throw new Error('LeetCode returned an invalid ' + label + ' count.');\n  }\n  return count;\n};\nconst accepted = profileStats.acSubmissionNum;\nconst submissions = profileStats.totalSubmissionNum;\nif (!Array.isArray(accepted) || !Array.isArray(submissions)) {\n  throw new Error('LeetCode returned invalid submission statistics.');\n}\nconst totalSolved = getCount(accepted, 'All', 'all solved');\nconst easySolved = getCount(accepted, 'Easy', 'easy solved');\nconst mediumSolved = getCount(accepted, 'Medium', 'medium solved');\nconst hardSolved = getCount(accepted, 'Hard', 'hard solved');\nconst allSubmissions = submissions.find((item) => item.difficulty === 'All');\nconst allTimeSubmissions = allSubmissions\n  ? getCount(submissions, 'All', 'all-time submissions')\n  : getCount(submissions, 'Easy', 'easy submissions') +\n    getCount(submissions, 'Medium', 'medium submissions') +\n    getCount(submissions, 'Hard', 'hard submissions');\n\nconst now = new Date();\nconst dayMs = 24 * 60 * 60 * 1000;\nconst today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());\nconst firstDay = new Date(today - 364 * dayMs);\nconst firstDate = firstDay.toISOString().slice(0, 10);\nconst todayDate = new Date(today).toISOString().slice(0, 10);\nconst countsByDate = new Map();\nconst allActiveDates = new Set();\nfor (const [timestamp, value] of Object.entries(submissionCalendar)) {\n  const count = Number(value);\n  if (!Number.isFinite(count) || count < 0) {\n    throw new Error('LeetCode returned an invalid submission count for ' + timestamp + '.');\n  }\n  const date = new Date(Number(timestamp) * 1000).toISOString().slice(0, 10);\n  if (count > 0) allActiveDates.add(date);\n  if (date >= firstDate && date <= todayDate) {\n    countsByDate.set(date, (countsByDate.get(date) || 0) + count);\n  }\n}\n\nconst days = [];\nfor (let timestamp = firstDay.getTime(); timestamp <= today; timestamp += dayMs) {\n  const date = new Date(timestamp).toISOString().slice(0, 10);\n  days.push({ date, count: countsByDate.get(date) || 0 });\n}\nlet maxStreak = 0;\nlet currentStreak = 0;\nlet previousTimestamp = null;\nfor (const date of [...allActiveDates].sort()) {\n  const timestamp = Date.parse(date + 'T00:00:00.000Z');\n  currentStreak = previousTimestamp !== null && timestamp - previousTimestamp === dayMs\n    ? currentStreak + 1\n    : 1;\n  maxStreak = Math.max(maxStreak, currentStreak);\n  previousTimestamp = timestamp;\n}\nconst activity = {\n  username: user.username,\n  updatedAt: now.toISOString(),\n  totalSolved,\n  easySolved,\n  mediumSolved,\n  hardSolved,\n  allTimeSubmissions,\n  totalSubmissions: days.reduce((total, day) => total + day.count, 0),\n  activeDays: days.filter((day) => day.count > 0).length,\n  maxStreak,\n  days,\n};\n\n$getWorkflowStaticData('global').leetcodeActivity = activity;\nreturn [{ json: activity }];"
       },
       "id": "87ec17c0-a621-4c33-961c-a552f318e48a",
       "name": "Normalize and Cache Activity",
@@ -111,17 +111,6 @@
   ],
   "pinData": {},
   "connections": {
-    "Every 2 Hours": {
-      "main": [
-        [
-          {
-            "node": "Fetch LeetCode Calendar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Fetch LeetCode Calendar": {
       "main": [
         [
@@ -149,6 +138,17 @@
         [
           {
             "node": "Return Activity JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 4 Hours": {
+      "main": [
+        [
+          {
+            "node": "Fetch LeetCode Calendar",
             "type": "main",
             "index": 0
           }
