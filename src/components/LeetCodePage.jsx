@@ -12,6 +12,9 @@ const focusAreas = [
 const PROFILE_URL = "https://leetcode.com/u/22Bit/";
 const ACTIVITY_REFRESH_INTERVAL_MS = 4 * 60 * 60 * 1000;
 const ACTIVITY_FEED_URL = import.meta.env.VITE_LEETCODE_ACTIVITY_URL?.trim();
+const ACTIVITY_REFRESH_URL =
+  import.meta.env.VITE_LEETCODE_REFRESH_URL?.trim() ||
+  ACTIVITY_FEED_URL?.replace(/\/leetcode-activity\/?$/, "/leetcode-refresh");
 const SNAPSHOT_ACTIVITY = activitySnapshot;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const INTENSITY_CLASSES = [
@@ -194,8 +197,9 @@ const LeetCodePage = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [feedError, setFeedError] = useState("");
   const activeRequest = useRef(null);
+  const activityRef = useRef(SNAPSHOT_ACTIVITY);
 
-  const refreshActivity = useCallback(async () => {
+  const refreshActivity = useCallback(async (forceRefresh = false) => {
     if (!ACTIVITY_FEED_URL) return;
 
     activeRequest.current?.abort();
@@ -204,20 +208,50 @@ const LeetCodePage = () => {
     setIsRefreshing(true);
 
     try {
-      const response = await fetch(ACTIVITY_FEED_URL, {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-        signal: request.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`n8n activity request failed (${response.status}).`);
+      const previousUpdatedAt = activityRef.current.updatedAt;
+      if (forceRefresh) {
+        const triggerResponse = await fetch(ACTIVITY_REFRESH_URL, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: request.signal,
+        });
+        if (!triggerResponse.ok) {
+          throw new Error(
+            `n8n refresh request failed (${triggerResponse.status}).`,
+          );
+        }
       }
 
-      const payload = validateActivity(await response.json());
-      setActivity(payload);
-      setIsLive(true);
-      setFeedError("");
+      const deadline = forceRefresh ? Date.now() + 45_000 : 0;
+      while (true) {
+        const response = await fetch(ACTIVITY_FEED_URL, {
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: request.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`n8n activity request failed (${response.status}).`);
+        }
+
+        const payload = validateActivity(await response.json());
+        if (
+          !forceRefresh ||
+          Date.parse(payload.updatedAt) > Date.parse(previousUpdatedAt)
+        ) {
+          activityRef.current = payload;
+          setActivity(payload);
+          setIsLive(true);
+          setFeedError("");
+          break;
+        }
+
+        if (Date.now() >= deadline) {
+          throw new Error("Timed out waiting for n8n to refresh LeetCode data.");
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 1500));
+      }
     } catch (error) {
       if (request.signal.aborted) return;
 
@@ -356,14 +390,14 @@ const LeetCodePage = () => {
               >
                 Open LeetCode profile ↗
               </a>
-              {ACTIVITY_FEED_URL && (
+              {ACTIVITY_FEED_URL && ACTIVITY_REFRESH_URL && (
                 <button
                   type="button"
-                  onClick={() => void refreshActivity()}
+                  onClick={() => void refreshActivity(true)}
                   disabled={isRefreshing}
                   className="rounded-full border border-neutral-200 px-3 py-1.5 text-sm font-medium text-neutral-700 transition hover:border-neutral-400 disabled:cursor-wait disabled:opacity-60"
                 >
-                  {isRefreshing ? "Refreshing…" : "Refresh"}
+                  {isRefreshing ? "Fetching…" : "Fetch latest"}
                 </button>
               )}
             </div>

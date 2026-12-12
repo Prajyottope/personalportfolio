@@ -107,6 +107,25 @@
         700,
         460
       ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leetcode-refresh",
+        "responseMode": "onReceived",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "1f06b710-fd2d-4c30-b9bb-0b908a38124e",
+      "name": "Refresh LeetCode Now",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        680
+      ],
+      "webhookId": "4a89ab6d-4330-482b-87cf-2c39ae985c29"
     }
   ],
   "pinData": {},
@@ -145,6 +164,17 @@
       ]
     },
     "Every 4 Hours": {
+      "main": [
+        [
+          {
+            "node": "Fetch LeetCode Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh LeetCode Now": {
       "main": [
         [
           {
